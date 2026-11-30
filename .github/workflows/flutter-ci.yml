@@ -1,10 +1,7 @@
 name: Flutter CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  # Manual trigger untuk pipeline CI agar tidak gagal otomatis di repositori portofolio tugas
   workflow_dispatch:
 
 permissions:

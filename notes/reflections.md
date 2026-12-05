@@ -245,4 +245,23 @@ Bagian akses data atau persistensi database (`NoteRepositoryInterface`). Dengan 
 
 # Week 14: Deployment & Monitoring
 
+## Bukti apa yang diperlukan sebelum memperluas distribusi beta?
+
+1. **Jaminan Kualitas Otomatis**: Pipeline CI/CD lulus 100% tanpa kompromi (`dart format` rapi, `flutter analyze` 0 issues, dan seluruh suite unit/widget test lulus).
+2. **Metrik Kestabilan (SLO)**: Tingkat *Crash-Free Users* mencapai minimal 99.5% dan *Crash-Free Sessions* minimal 99.9% pada grup penguji internal selama periode observasi minimal 48 jam.
+3. **Nol Masalah Kritis (Zero Blockers)**: Tidak ada insiden Severity 1 (seperti aplikasi crash loop saat startup, data catatan pengguna terhapus/korup, atau freezing pada UI utama).
+4. **Verifikasi Telemetri Aktif**: Sistem telemetri dan crash monitoring terbukti aktif menerima laporan error dan event analitik tanpa kebocoran data pribadi (PII).
+
+## Bagaimana Anda memutuskan untuk menahan atau melanjutkan rilis?
+
+- **Melanjutkan Rilis (Go)**: Diputuskan jika metrik kestabilan melampaui ambang batas (> 99.5% crash-free), tidak ada regresi pada fitur utama (pencarian, pembuatan catatan, dan AI summarizer), dan keluhan tester hanya berkisar pada isu minor non-fungsional (Severity 3) yang dapat dijadwalkan pada sprint berikutnya. Promosi rilis dilakukan secara bertahap (*staged rollout*, misal 5% -> 20% -> 50% -> 100%).
+- **Menahan Rilis (Hold)**: Diputuskan jika ditemukan isu Severity 2 (seperti latensi ringkasan AI melonjak tajam, error sinkronisasi berulang, atau penurunan performa render) yang belum sampai membuat aplikasi crash total namun merusak pengalaman pengguna inti. Rilis ditahan untuk pembuatan patch hotfix.
+- **Rollback Langsung (Halt & Abort)**: Diputuskan jika terjadi Severity 1 (crash saat startup atau kehilangan data lokal), di mana rollout di Google Play Console langsung dihentikan dan build versi stabil sebelumnya segera diaktifkan kembali.
+
+## Data apa yang tidak perlu dikirim ke layanan monitoring?
+
+1. **Konten Pribadi Pengguna (User Content & PII)**: Isi bodi catatan, judul catatan spesifik, alamat email mentah, nomor telepon, atau data sensitif lainnya. Cukup kirimkan metadata struktural seperti panjang karakter (`body_length`) atau flag boolean (`has_title`).
+2. **Kredensial dan Rahasia (Secrets)**: API Key (misalnya Gemini API key pengguna), password, private tokens, bearer tokens, dan kunci enkripsi lokal.
+3. **Data Respon Mentah yang Masif**: Dump isi database SQLite lokal atau bodi respon HTTP mentah berukuran besar yang tidak relevan dengan diagnosis error dan hanya membuang kuota data pengguna.
+
 # Week 15: Secure Mobile Development

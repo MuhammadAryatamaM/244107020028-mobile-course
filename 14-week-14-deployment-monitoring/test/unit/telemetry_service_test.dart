@@ -15,7 +15,7 @@ void main() {
       await telemetry.initialize();
 
       expect(telemetry.isInitialized, isTrue);
-      expect(telemetry.customKeys['app_version'], '1.1.0+2');
+      expect(telemetry.customKeys['app_version'], '1.1.0+3');
       expect(telemetry.customKeys['release_channel'], 'internal-beta');
       expect(telemetry.customKeys.containsKey('environment'), isTrue);
     });

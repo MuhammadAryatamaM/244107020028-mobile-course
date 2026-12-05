@@ -1,5 +1,8 @@
 import 'dart:developer' as developer;
 
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../domain/telemetry_service_interface.dart';
@@ -64,8 +67,20 @@ class TelemetryService implements TelemetryServiceInterface {
   final List<TelemetryErrorRecord> _errorsHistory = [];
   String? _userId;
   bool _isInitialized = false;
+  bool _firebaseReady = false;
 
   bool get isInitialized => _isInitialized;
+
+  /// True when Firebase Crashlytics/Analytics initialized successfully on a
+  /// supported platform (Android/iOS). Always false in tests and on desktop.
+  bool get isFirebaseEnabled => _firebaseReady;
+
+  static bool get _supportsFirebase {
+    if (kIsWeb) return false;
+    return defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS;
+  }
+
   List<TelemetryEventRecord> get eventsHistory =>
       List.unmodifiable(_eventsHistory);
   List<TelemetryErrorRecord> get errorsHistory =>
@@ -99,7 +114,7 @@ class TelemetryService implements TelemetryServiceInterface {
   @override
   Future<void> initialize() async {
     _isInitialized = true;
-    _customKeys['app_version'] = '1.1.0+2';
+    _customKeys['app_version'] = '1.1.0+3';
     _customKeys['release_channel'] = 'internal-beta';
     _customKeys['environment'] = kReleaseMode ? 'production' : 'debug';
 
@@ -107,6 +122,43 @@ class TelemetryService implements TelemetryServiceInterface {
       'TelemetryService initialized with keys: $_customKeys',
       name: 'TelemetryService',
     );
+  }
+
+  /// Initializes Firebase and enables Crashlytics + Analytics forwarding.
+  ///
+  /// Safe to call on every platform: on web/desktop, in unit tests, or when
+  /// Firebase is not yet configured (no google-services.json), it simply
+  /// leaves the local telemetry working and returns false.
+  Future<bool> initializeFirebase() async {
+    if (!_supportsFirebase) {
+      developer.log(
+        'Firebase telemetry skipped on this platform.',
+        name: 'TelemetryService',
+      );
+      return false;
+    }
+
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp();
+      }
+      await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+      await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
+      _firebaseReady = true;
+      developer.log(
+        'Firebase Crashlytics & Analytics enabled.',
+        name: 'TelemetryService',
+      );
+    } catch (error, stack) {
+      _firebaseReady = false;
+      developer.log(
+        'Firebase initialization failed; continuing with local telemetry only.',
+        name: 'TelemetryService',
+        error: error,
+        stackTrace: stack,
+      );
+    }
+    return _firebaseReady;
   }
 
   @override
@@ -133,6 +185,19 @@ class TelemetryService implements TelemetryServiceInterface {
       error: exception,
       stackTrace: stack,
     );
+
+    if (_firebaseReady) {
+      try {
+        await FirebaseCrashlytics.instance.recordError(
+          exception,
+          stack,
+          reason: reason,
+          fatal: fatal,
+        );
+      } catch (_) {
+        // Telemetry must never break app logic.
+      }
+    }
   }
 
   @override
@@ -164,11 +229,41 @@ class TelemetryService implements TelemetryServiceInterface {
       'Event logged: $name -> $sanitized',
       name: 'TelemetryService',
     );
+
+    if (_firebaseReady) {
+      try {
+        final analyticsParams = <String, Object>{};
+        sanitized.forEach((key, value) {
+          if (value is String || value is num || value is bool) {
+            analyticsParams[key] = value as Object;
+          }
+        });
+        await FirebaseAnalytics.instance.logEvent(
+          name: name,
+          parameters: analyticsParams.isEmpty ? null : analyticsParams,
+        );
+      } catch (_) {
+        // Telemetry must never break app logic.
+      }
+    }
   }
 
   @override
   Future<void> setCustomKey(String key, Object value) async {
     _customKeys[key] = value;
+
+    if (_firebaseReady) {
+      try {
+        await FirebaseCrashlytics.instance.setCustomKey(
+          key,
+          value is String || value is num || value is bool
+              ? value
+              : value.toString(),
+        );
+      } catch (_) {
+        // Telemetry must never break app logic.
+      }
+    }
   }
 
   @override
@@ -178,6 +273,15 @@ class TelemetryService implements TelemetryServiceInterface {
       _userId = 'anon_${userId.hashCode.abs()}';
     } else {
       _userId = userId;
+    }
+
+    if (_firebaseReady) {
+      try {
+        await FirebaseCrashlytics.instance.setUserIdentifier(_userId ?? '');
+        await FirebaseAnalytics.instance.setUserId(id: _userId);
+      } catch (_) {
+        // Telemetry must never break app logic.
+      }
     }
   }
 

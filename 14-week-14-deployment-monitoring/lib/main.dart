@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'dart:io';
@@ -17,6 +17,9 @@ void main() async {
   // Initialize Telemetry & Crash Monitoring
   final telemetry = TelemetryService.instance;
   await telemetry.initialize();
+
+  // Enable Firebase Crashlytics & Analytics (Android/iOS only; no-op elsewhere)
+  await telemetry.initializeFirebase();
 
   // Register fatal error handlers
   FlutterError.onError = (FlutterErrorDetails details) {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -145,20 +145,40 @@ class SettingsPage extends ConsumerWidget {
           const ListTile(
             leading: Icon(Icons.info_outline),
             title: Text('Release Candidate Version'),
-            subtitle: Text('v1.1.0+2 (Internal Beta Track)'),
+            subtitle: Text('v1.1.0+3 (Internal Beta Track)'),
           ),
           ListTile(
             leading: const Icon(Icons.bug_report_outlined),
             title: const Text('Simulate Non-Fatal Error'),
-            subtitle: const Text('Kirim test event non-fatal ke telemetri'),
+            subtitle: const Text('Kirim test error non-fatal ke Crashlytics'),
             onTap: () async {
               await TelemetryService.instance.simulateNonFatalError();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text(
-                      'Test non-fatal error recorded to telemetry!',
+                      'Test non-fatal error recorded to Crashlytics!',
                     ),
+                  ),
+                );
+              }
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.analytics_outlined),
+            title: const Text('Send Beta Feedback Event'),
+            subtitle: const Text(
+              'Kirim event Analytics beta_feedback_sent (non-sensitif)',
+            ),
+            onTap: () async {
+              await TelemetryService.instance.logEvent(
+                name: 'beta_feedback_sent',
+                parameters: {'screen_name': 'settings'},
+              );
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Analytics event beta_feedback_sent sent!'),
                   ),
                 );
               }

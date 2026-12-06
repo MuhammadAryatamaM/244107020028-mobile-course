@@ -1,0 +1,28 @@
+=== device ===
+model: TECNO LG7n
+android: 16
+
+=== package ===
+    versionCode=3 minSdk=24 targetSdk=36
+    versionName=1.1.0
+    lastUpdateTime=2026-12-06 11:13:21
+
+=== pkgFlags: app (no ALLOW_BACKUP) ===
+    pkgFlags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]
+
+=== pkgFlags: com.android.settings (comparison, has ALLOW_BACKUP) ===
+    pkgFlags=[ SYSTEM HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP KILL_AFTER_RESTORE RESTORE_ANY_VERSION ]
+
+=== AD_ID / ACCESS_ADSERVICES (expected empty) ===
+(no output: permissions absent)
+
+=== secure storage files ===
+total 30
+drwxrwx--x 2 u0_a255 u0_a255 3452 2026-12-06 11:26 .
+drwx------ 9 u0_a255 u0_a255 3452 2026-12-05 21:05 ..
+-rw-rw---- 1 u0_a255 u0_a255  536 2026-12-05 21:06 FlutterSecureKeyStorage.xml
+-rw-rw---- 1 u0_a255 u0_a255  246 2026-12-06 11:25 FlutterSecureStorage.xml
+-rw-rw---- 1 u0_a255 u0_a255  240 2026-12-05 21:06 FlutterSecureStorageConfiguration:FlutterSecureStorage.xml
+-rw-rw---- 1 u0_a255 u0_a255  148 2026-12-06 11:25 FlutterSharedPreferences.xml
+-rw-rw---- 1 u0_a255 u0_a255  913 2026-12-06 11:26 com.google.android.gms.measurement.prefs.xml
+-rw-rw---- 1 u0_a255 u0_a255  409 2026-12-06 11:13 com.google.firebase.crashlytics.xml

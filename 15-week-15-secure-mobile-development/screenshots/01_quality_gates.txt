@@ -1,0 +1,28 @@
+Week 15 quality gates
+Generated: 2026-12-06T02:14:32+07:00
+
+=== flutter --version ===
+Flutter 3.50.2 • channel stable • git@github.com:flutter/flutter.git
+Framework • revision 7ba05ddf9b (20 hours ago) • 2026-12-04 15:16:04 -0800
+Engine • hash 30b324ad2b91dcbebcffcb12b29235730e06170e (revision 243fd89367) (2 days ago) • 2026-12-02 22:13:26.000Z
+Tools • Dart 3.14.2 • DevTools 2.61.0
+
+=== dart format --output=none --set-exit-if-changed . ===
+Formatted 41 files (0 changed) in 0.43 seconds.
+exit=0
+
+=== flutter analyze --fatal-infos ===
+Analyzing week5_offline_notes...                                
+No issues found! (ran in 1.6s)
+exit=0
+
+=== flutter test ===
+00:02 +44: /home/rya/Kuliah/Mobile/week5_offline_notes/test/widget_test.dart: Domain: SearchNotesUseCase memanggil searchNotes saat query diisi
+00:02 +45: /home/rya/Kuliah/Mobile/week5_offline_notes/test/widget_test.dart: Model Note fromMap aman terhadap field yang hilang
+00:02 +46: /home/rya/Kuliah/Mobile/week5_offline_notes/test/widget_test.dart: Model Note flag dirty bertahan pada serialisasi
+00:02 +47: /home/rya/Kuliah/Mobile/week5_offline_notes/test/widget_test.dart: Riverpod Providers & Integration provider sukses dengan repository palsu
+00:02 +48: /home/rya/Kuliah/Mobile/week5_offline_notes/test/widget_test.dart: Riverpod Providers & Integration provider error dengan repository palsu
+00:03 +49: /home/rya/Kuliah/Mobile/week5_offline_notes/test/widget_test.dart: Riverpod Providers & Integration searchNotesProvider memfilter berdasarkan query state
+00:03 +50: /home/rya/Kuliah/Mobile/week5_offline_notes/test/widget_test.dart: NotesPage: empty state muncul ketika search tidak cocok
+00:04 +51: All tests passed!
+pipeline_exit=0

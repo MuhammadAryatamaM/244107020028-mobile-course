@@ -1,0 +1,19 @@
+-rw-r--r-- 1 rya rya 54M Dec  6 02:13 build/app/outputs/bundle/release/app-release.aab
+-rw-r--r-- 1 rya rya 54M Dec  6 02:13 build/app/outputs/flutter-apk/app-release.apk
+
+=== SHA-256 ===
+105e7338d936ff0bc2aeca00a3589cd87e2cbfc7d011a357ed816c9e1f958f9f  build/app/outputs/bundle/release/app-release.aab
+b647f7f516abf0a1bb4282d8234b373cca9adce62413ff086a627065df720cee  build/app/outputs/flutter-apk/app-release.apk
+
+=== Dart symbol files ===
+app.android-arm64.symbols 2978856 bytes
+app.android-arm.symbols 2550636 bytes
+app.android-x64.symbols 2979016 bytes
+
+=== APK native libraries ===
+  5243864  1981-01-01 01:01   lib/arm64-v8a/libapp.so
+ 11346352  1981-01-01 01:01   lib/arm64-v8a/libflutter.so
+  5653064  1981-01-01 01:01   lib/armeabi-v7a/libapp.so
+  8458404  1981-01-01 01:01   lib/armeabi-v7a/libflutter.so
+  5440472  1981-01-01 01:01   lib/x86_64/libapp.so
+ 12467088  1981-01-01 01:01   lib/x86_64/libflutter.so

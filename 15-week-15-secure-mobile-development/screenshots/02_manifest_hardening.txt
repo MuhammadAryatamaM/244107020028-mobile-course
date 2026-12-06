@@ -1,0 +1,60 @@
+=== aapt dump permissions ===
+package: com.example.week5_offline_notes
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE'
+permission: com.example.week5_offline_notes.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='com.example.week5_offline_notes.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+
+=== hardening attributes ===
+      A: android:allowBackup(0x01010280)=(type 0x12)0x0
+      A: android:fullBackupContent(0x010104eb)=(type 0x12)0x0
+      A: android:usesCleartextTraffic(0x010104ec)=(type 0x12)0x0
+      A: android:networkSecurityConfig(0x01010527)=@0x7f110001
+      A: android:dataExtractionRules(0x0101063e)=@0x7f110000
+        A: android:name(0x01010003)="google_analytics_adid_collection_enabled" (Raw: "google_analytics_adid_collection_enabled")
+        A: android:name(0x01010003)="google_analytics_ssaid_collection_enabled" (Raw: "google_analytics_ssaid_collection_enabled")
+
+=== network security config (compiled resource) ===
+E: network-security-config (line=3)
+  E: base-config (line=4)
+    A: cleartextTrafficPermitted=(type 0x12)0x0
+    E: trust-anchors (line=5)
+      E: certificates (line=6)
+        A: src="system" (Raw: "system")
+
+=== data extraction rules (compiled resource) ===
+E: data-extraction-rules (line=4)
+  E: cloud-backup (line=5)
+    E: exclude (line=6)
+      A: domain="root" (Raw: "root")
+      A: path="." (Raw: ".")
+    E: exclude (line=7)
+      A: domain="file" (Raw: "file")
+      A: path="." (Raw: ".")
+    E: exclude (line=8)
+      A: domain="database" (Raw: "database")
+      A: path="." (Raw: ".")
+    E: exclude (line=9)
+      A: domain="sharedpref" (Raw: "sharedpref")
+      A: path="." (Raw: ".")
+    E: exclude (line=10)
+      A: domain="external" (Raw: "external")
+      A: path="." (Raw: ".")
+  E: device-transfer (line=12)
+    E: exclude (line=13)
+      A: domain="root" (Raw: "root")
+      A: path="." (Raw: ".")
+    E: exclude (line=14)
+      A: domain="file" (Raw: "file")
+      A: path="." (Raw: ".")
+    E: exclude (line=15)
+      A: domain="database" (Raw: "database")
+      A: path="." (Raw: ".")
+    E: exclude (line=16)
+      A: domain="sharedpref" (Raw: "sharedpref")
+      A: path="." (Raw: ".")
+    E: exclude (line=17)
+      A: domain="external" (Raw: "external")
+      A: path="." (Raw: ".")

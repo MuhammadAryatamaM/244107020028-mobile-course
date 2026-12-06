@@ -247,21 +247,38 @@ Bagian akses data atau persistensi database (`NoteRepositoryInterface`). Dengan 
 
 ## Bukti apa yang diperlukan sebelum memperluas distribusi beta?
 
-1. **Jaminan Kualitas Otomatis**: Pipeline CI/CD lulus 100% tanpa kompromi (`dart format` rapi, `flutter analyze` 0 issues, dan seluruh suite unit/widget test lulus).
-2. **Metrik Kestabilan (SLO)**: Tingkat *Crash-Free Users* mencapai minimal 99.5% dan *Crash-Free Sessions* minimal 99.9% pada grup penguji internal selama periode observasi minimal 48 jam.
-3. **Nol Masalah Kritis (Zero Blockers)**: Tidak ada insiden Severity 1 (seperti aplikasi crash loop saat startup, data catatan pengguna terhapus/korup, atau freezing pada UI utama).
-4. **Verifikasi Telemetri Aktif**: Sistem telemetri dan crash monitoring terbukti aktif menerima laporan error dan event analitik tanpa kebocoran data pribadi (PII).
+1. Pipeline CI/CD lulus 100% tanpa kompromi (`dart format` rapi, `flutter analyze` 0 issues, dan seluruh suite unit/widget test lulus).
+2. Tingkat *Crash-Free Users* mencapai minimal 99.5% dan *Crash-Free Sessions* minimal 99.9% pada grup penguji internal selama periode observasi minimal 48 jam.
+3. Tidak ada insiden Severity 1 (seperti aplikasi crash loop saat startup, data catatan pengguna terhapus/korup, atau freezing pada UI utama).
+4. Sistem telemetri dan crash monitoring terbukti aktif menerima laporan error dan event analitik tanpa kebocoran data pribadi (PII).
 
 ## Bagaimana Anda memutuskan untuk menahan atau melanjutkan rilis?
 
-- **Melanjutkan Rilis (Go)**: Diputuskan jika metrik kestabilan melampaui ambang batas (> 99.5% crash-free), tidak ada regresi pada fitur utama (pencarian, pembuatan catatan, dan AI summarizer), dan keluhan tester hanya berkisar pada isu minor non-fungsional (Severity 3) yang dapat dijadwalkan pada sprint berikutnya. Promosi rilis dilakukan secara bertahap (*staged rollout*, misal 5% -> 20% -> 50% -> 100%).
-- **Menahan Rilis (Hold)**: Diputuskan jika ditemukan isu Severity 2 (seperti latensi ringkasan AI melonjak tajam, error sinkronisasi berulang, atau penurunan performa render) yang belum sampai membuat aplikasi crash total namun merusak pengalaman pengguna inti. Rilis ditahan untuk pembuatan patch hotfix.
-- **Rollback Langsung (Halt & Abort)**: Diputuskan jika terjadi Severity 1 (crash saat startup atau kehilangan data lokal), di mana rollout di Google Play Console langsung dihentikan dan build versi stabil sebelumnya segera diaktifkan kembali.
+- Lanjut jika metrik kestabilan melampaui ambang batas (> 99.5% crash-free), tidak ada regresi pada fitur utama (pencarian, pembuatan catatan, dan AI summarizer), dan keluhan tester hanya berkisar pada isu minor non-fungsional (Severity 3) yang dapat dijadwalkan pada sprint berikutnya. Promosi rilis dilakukan secara bertahap (*staged rollout*, misal 5% -> 20% -> 50% -> 100%).
+- Tahan jika ditemukan isu Severity 2 (seperti latensi ringkasan AI melonjak tajam, error sinkronisasi berulang, atau penurunan performa render) yang belum sampai membuat aplikasi crash total namun merusak pengalaman pengguna inti. Rilis ditahan untuk pembuatan patch hotfix.
+- Rollback jika terjadi Severity 1 (crash saat startup atau kehilangan data lokal), di mana rollout di Google Play Console langsung dihentikan dan build versi stabil sebelumnya segera diaktifkan kembali.
 
 ## Data apa yang tidak perlu dikirim ke layanan monitoring?
 
-1. **Konten Pribadi Pengguna (User Content & PII)**: Isi bodi catatan, judul catatan spesifik, alamat email mentah, nomor telepon, atau data sensitif lainnya. Cukup kirimkan metadata struktural seperti panjang karakter (`body_length`) atau flag boolean (`has_title`).
-2. **Kredensial dan Rahasia (Secrets)**: API Key (misalnya Gemini API key pengguna), password, private tokens, bearer tokens, dan kunci enkripsi lokal.
-3. **Data Respon Mentah yang Masif**: Dump isi database SQLite lokal atau bodi respon HTTP mentah berukuran besar yang tidak relevan dengan diagnosis error dan hanya membuang kuota data pengguna.
+1. Konten pribadi pengguna (isi bodi catatan, judul catatan spesifik, alamat email mentah, nomor telepon, atau data sensitif lainnya), cukup kirimkan metadata struktural seperti panjang karakter (`body_length`) atau flag boolean (`has_title`).
+2. Kredensial dan rahasia seperti API Key (misalnya Gemini API key pengguna), password, private tokens, bearer tokens, dan kunci enkripsi lokal.
+3. Data respon HTTP mentah berukuran besar yang tidak relevan dengan diagnosis error dan hanya membuang kuota data pengguna.
 
 # Week 15: Secure Mobile Development
+
+## Risiko keamanan apa yang paling berdampak pada aplikasi Anda dan mengapa?
+
+Risiko paling berdampak adalah backup perangkat yang aktif secara default. Tanpa `allowBackup=false`, database `offline_notes.db` dan `SharedPreferences` dapat ikut cloud backup atau device transfer, sehingga seluruh isi catatan dapat diekstrak tanpa membuka aplikasi. Dampaknya tinggi karena data catatan bersifat pribadi dan tidak terenkripsi di tingkat aplikasi. Risiko kedua adalah log rilis: `developer.log` tanpa gate dapat menulis API key, token, email, atau isi exception mentah ke logcat dan bug report. Risiko ketiga adalah artefak rilis yang ditandatangani debug key, karena siapa pun yang memiliki debug keystore umum dapat menandatangani update yang dipercaya oleh instalasi sebelumnya.
+
+## Kontrol mana yang gagal atau belum ada, dan bagaimana Anda memprioritaskan perbaikannya?
+
+Kontrol yang belum ada: backup restriction, redaksi log, abstraksi secure storage, kebijakan cleartext eksplisit, penghapusan advertising ID, dan obfuscation. Prioritas ditentukan dari kombinasi likelihood dan impact. Backup, log, dan signing berada di prioritas pertama karena berdampak tinggi dan jalurnya nyata. Secure storage, kebijakan jaringan, ad-ID, dan obfuscation menyusul karena dampaknya menengah dan perbaikannya dapat diverifikasi secara lokal. Signing tidak diperbaiki pada iterasi ini karena mengganti kunci memaksa uninstall/reinstall pada perangkat tester; keputusan tersebut dicatat sebagai risiko yang diterima, bukan diabaikan.
+
+## Bagian mana dari hasil AI yang Anda tolak setelah verifikasi, dan apa alasannya?
+
+Tiga saran AI ditolak setelah diperiksa. Pertama, klaim bahwa APK rilis tidak memiliki izin `INTERNET` tidak benar; `aapt dump permissions` menunjukkan izin itu sudah ditambahkan oleh plugin Firebase. Kedua, klaim bahwa `flutter_secure_storage` 11.2.0 default-nya tidak aman juga tidak akurat, karena default-nya sudah memakai RSA-OAEP dan AES-GCM; yang diperlukan adalah kebijakan eksplisit, abstraksi, dan test, bukan penambalan kebocoran. Ketiga, saran certificate pinning untuk domain Google dan jsonplaceholder ditolak karena aplikasi tidak mengontrol domain tersebut dan rotasi pin berisiko memutus semua pengguna. Saran SQLCipher juga ditunda karena membutuhkan migrasi database dan pengujian regresi yang lebih besar.
+
+## Risiko sisa apa yang Anda terima, dan dengan justifikasi apa?
+
+Risiko yang diterima: debug signing untuk beta internal, database SQLite tanpa enkripsi, tanpa certificate pinning, tanpa `FLAG_SECURE`, dan pengiriman isi catatan ke Gemini tanpa layar consent khusus. Debug signing diterima karena distribusi hanya ke tester internal dan penggantian kunci akan mengganggu instalasi yang ada. SQLite tanpa enkripsi diterima karena sandbox Android, file-based encryption, dan backup yang sudah dimatikan mengurangi jalur ekstraksi utama. Pinning diterima karena domain pihak ketiga memiliki risiko rotasi yang lebih besar daripada manfaatnya saat ini. `FLAG_SECURE` dan consent AI ditunda karena scope iterasi ini tidak mencakup perubahan UI; keduanya dicatat sebagai tindak lanjut pada risk register.
+s
